@@ -6,10 +6,12 @@ public class SoundManager : MonoBehaviour
     public static SoundManager instance;
 
     public AudioSource audioSource;
+    public AudioSource tickSource;
 
     public AudioClip hitSound;
     public AudioClip errorSound;
     public AudioClip landSound;
+    public float landVolume = 0.5f;
     public AudioClip countdownTickSound;
     public AudioClip countdownGoSound;
     public AudioClip buttonClickSound;
@@ -41,12 +43,23 @@ public class SoundManager : MonoBehaviour
 
     public void PlayLand()
     {
-        Play(landSound);
+        if (landSound != null)
+        {
+            audioSource.PlayOneShot(landSound, GameData.sfxVolume * landVolume);
+        }
     }
 
     public void PlayCountdownTick()
     {
         Play(countdownTickSound);
+    }
+
+    public void PlayTickUp()
+    {
+        if (countdownTickSound != null)
+        {
+            tickSource.PlayOneShot(countdownTickSound, GameData.sfxVolume);
+        }
     }
 
     public void PlayCountdownGo()

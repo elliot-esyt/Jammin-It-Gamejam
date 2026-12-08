@@ -5,6 +5,7 @@ public static class GameData
     // handles all the data, it stays between scenes but isnt saved when the game closes
     public static int coins;
     public static int bestStreak;
+    public static int bestRun;
     // volume, can be changed in settings ui 
     public static float masterVolume = 1f;
     public static float sfxVolume = 1f;

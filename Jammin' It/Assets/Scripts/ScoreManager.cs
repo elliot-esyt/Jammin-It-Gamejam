@@ -20,6 +20,12 @@ public class ScoreManager : MonoBehaviour
 
     public Color lastColor = Color.white;
 
+    public int runGained;
+    public int runLost;
+    public int runBestCombo;
+    public int runPoints;
+    public int runNotes;
+
     int combo;
     float popTimer = 10f;
 
@@ -77,6 +83,13 @@ public class ScoreManager : MonoBehaviour
     int Hit(int points, string result, Color color) // if something was hit
     {
         combo++; // add 1 to combo count
+        runPoints += points;
+        runNotes++;
+
+        if (combo > runBestCombo)
+        {
+            runBestCombo = combo;
+        }
 
         if (combo > GameData.bestStreak) 
         {
@@ -86,29 +99,36 @@ public class ScoreManager : MonoBehaviour
         UpdateText(); 
         ShowJudgement(result, color); // calls showjudgement with the data
         SoundManager.instance.PlayHit(); // sfx
+        Health.instance.Heal();
         return points; 
     }
 
     public void Miss() // if they miss
     {
+        runLost += Mathf.Min(GameData.coins, wrongPressPenalty);
         GameData.coins = Mathf.Max(0, GameData.coins - wrongPressPenalty); // gives a pentaly for missing
         combo = 0; // reset combo
         UpdateText(); 
         ShowJudgement("Miss", Color.red); // feeds data to showjudgement
+        runNotes++;
         SoundManager.instance.PlayError(); // sfx
+        Health.instance.Damage();
     }
 
     public void WrongPress() // if they press a key when theres no jam close enough to hit
     {
+        runLost += Mathf.Min(GameData.coins, wrongPressPenalty);
         GameData.coins = Mathf.Max(0, GameData.coins - wrongPressPenalty); // gives a pentaly for missing
         combo = 0; // resets comvbo
         UpdateText();
         ShowJudgement("Miss", Color.red);// feeds data to showjudgement
         SoundManager.instance.PlayError(); // sfx
+        Health.instance.Damage();
     }
 
     public void AddCoins(int amount) // adds coins to the total
     {
+        runGained += amount;
         GameData.coins += amount; // adds the amount 
         UpdateText(); // updatesx txt
     }
