@@ -143,15 +143,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   audioSource: {fileID: 8921337052729533158}
-  perfectSound: {fileID: 0}
-  marvelousSound: {fileID: 0}
-  greatSound: {fileID: 0}
-  goodSound: {fileID: 0}
-  okaySound: {fileID: 0}
-  missSound: {fileID: 0}
-  wrongPressSound: {fileID: 0}
-  landSound: {fileID: 0}
-  countdownTickSound: {fileID: 0}
-  countdownGoSound: {fileID: 0}
-  buttonClickSound: {fileID: 0}
-  pauseSound: {fileID: 0}
+  hitSound: {fileID: 8300000, guid: 7ab38b60224acbb4e9c31d408d350d1d, type: 3}
+  errorSound: {fileID: 8300000, guid: cc254aa3750cf324f92e2395ed31c102, type: 3}
+  landSound: {fileID: 8300000, guid: a1b1239707734014abcd4d54e09289a9, type: 3}
+  countdownTickSound: {fileID: 8300000, guid: c9fc9e51e43d4e445a7f2caf731de18d, type: 3}
+  countdownGoSound: {fileID: 8300000, guid: f11642aecc65e6b4b8f8c0df8f52e6c9, type: 3}
+  buttonClickSound: {fileID: 8300000, guid: 7ae4c10e1d7bae44cabd189ed29b4e29, type: 3}
+  hoverSound: {fileID: 8300000, guid: 2532dc711e8261d47b1d7271eae5d584, type: 3}
