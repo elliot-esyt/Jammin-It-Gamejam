@@ -91,6 +91,7 @@ public class ScoreManager : MonoBehaviour
 
     public void Miss() // if they miss
     {
+        GameData.coins = Mathf.Max(0, GameData.coins - wrongPressPenalty); // gives a pentaly for missing
         combo = 0; // reset combo
         UpdateText(); 
         ShowJudgement("Miss", Color.red); // feeds data to showjudgement
