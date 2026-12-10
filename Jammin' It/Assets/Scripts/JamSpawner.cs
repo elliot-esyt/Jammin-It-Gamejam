@@ -58,7 +58,7 @@ public class JamSpawner : MonoBehaviour
         music.volume = GameData.musicVolume; // uses the volume from settings
         songTime += Time.deltaTime; // moves the clock forward
 
-        if (musicStarted == false && songTime >= audioOffset) // when its time for the song to start
+        if (musicStarted == false && songTime >= audioOffset - GameData.audioOffset) // when its time for the song to start
         {
             music.Play(); // plays the song
             musicStarted = true; // so it doesnt play again

@@ -7,6 +7,7 @@ public static class GameData
     public static int bestStreak;
     public static int bestRun;
     public static float bestAccuracy; 
+    public static float audioOffset;
     // volume, can be changed in settings ui 
     public static float masterVolume = 1f;
     public static float sfxVolume = 1f;

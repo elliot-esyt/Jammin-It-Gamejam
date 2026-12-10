@@ -10,6 +10,8 @@ public class SettingsPanel : MonoBehaviour
     public Slider masterSlider;
     public Slider sfxSlider;
     public Slider musicSlider;
+    public Slider offsetSlider;
+    public TMP_Text offsetText;
     public TMP_Text[] keyTexts;
 
     int waitingLane = -1;
@@ -20,6 +22,8 @@ public class SettingsPanel : MonoBehaviour
         masterSlider.value = GameData.masterVolume; 
         sfxSlider.value = GameData.sfxVolume;
         musicSlider.value = GameData.musicVolume;
+        offsetSlider.value = GameData.audioOffset * 1000f;
+        ShowOffset();
         waitingLane = -1;
         ShowKeys(); // shows the keys that are current
     }
@@ -93,5 +97,24 @@ public class SettingsPanel : MonoBehaviour
     public void SetMusic(float value)
     {
         GameData.musicVolume = value;
+    }
+
+    public void SetOffset(float value)
+    {
+        GameData.audioOffset = value / 1000f;
+        ShowOffset();
+    }
+
+    void ShowOffset()
+    {
+        float milliseconds = Mathf.Round(GameData.audioOffset * 1000f);
+        string sign = "";
+
+        if (milliseconds > 0f)
+        {
+            sign = "+";
+        }
+
+        offsetText.text = sign + milliseconds + " ms";
     }
 }
