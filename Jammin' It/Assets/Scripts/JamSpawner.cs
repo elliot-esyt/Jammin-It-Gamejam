@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class JamSpawner : MonoBehaviour
 {
@@ -7,27 +8,80 @@ public class JamSpawner : MonoBehaviour
     public GameObject jarModel;
     public Transform[] spawnPoints;
     public HitZone[] hitZones;
-    public float spawnTime = 1f;
     public float jamSpeed = 4f;
     public float destroyZ = -12f;
+    public TextAsset chart; 
+    public AudioSource music; 
+    public float leadIn = 0.5f; 
+    public float audioOffset = 0f; 
 
-    float timer;
+    List<float> noteTimes = new List<float>();
+    List<int> noteLanes = new List<int>(); 
+    int nextNote; 
+    float songTime; 
+    float travelTime; 
+    bool musicStarted; 
+    bool finished; 
 
-    void Update()// MOSTLY TEMPORARTY becuase i need the song before i make the new system where it spawns to the music
+    void Start()
     {
-        timer += Time.deltaTime;
-
-        if (timer >= spawnTime)  // cooldown management
+        foreach (string line in chart.text.Split('\n')) // goes through each line of the txt
         {
-            timer = 0f;
-            SpawnJam(); // spanws a jam
+            string[] parts = line.Trim().Split(','); // splits the line into time and lane
+
+            if (parts.Length == 2) // skips empty 
+            {
+                noteTimes.Add(int.Parse(parts[0]) / 1000f); // turns ms into secs
+                noteLanes.Add(int.Parse(parts[1])); // saves the lane
+            }
+        }
+
+        travelTime = (spawnPoints[0].position.z - hitZones[0].transform.position.z) / jamSpeed; // distance divided by speed
+        songTime = -(travelTime + leadIn); // starts below 0 so the first jams have time to travel
+        music.clip.LoadAudioData(); // lag fix
+    }
+
+    void Update() // handles the song clock, the music and spawning the notes
+    {
+        if (music.clip.loadState != AudioDataLoadState.Loaded) // if the song hasnt finished loading
+        {
+            return; // waits so the clock doesnt start early
+        }
+
+        if (Time.timeScale == 0f) // if the game is paused
+        {
+            music.Pause(); // pauses the song
+            return; // stops here so the clock doesnt move
+        }
+
+        music.UnPause(); // keeps the song going
+        music.volume = GameData.musicVolume; // uses the volume from settings
+        songTime += Time.deltaTime; // moves the clock forward
+
+        if (musicStarted == false && songTime >= audioOffset) // when its time for the song to start
+        {
+            music.Play(); // plays the song
+            musicStarted = true; // so it doesnt play again
+        }
+
+        while (nextNote < noteTimes.Count && songTime >= noteTimes[nextNote] - travelTime) // a jam spawns early so it arrives on the beat
+        {
+            float late = songTime - (noteTimes[nextNote] - travelTime); // the jam can start a bit further along
+            SpawnJam(noteLanes[nextNote], late); // spawns it
+            nextNote++; // moves on to the next note
+        }
+
+        if (finished == false && songTime > music.clip.length + 1f) // a second after the song ends
+        {
+            finished = true; // so it only happens once
+            Health.instance.Finish(); // shows the cleared screen
         }
     }
 
-    void SpawnJam() // actually spawns it
+    void SpawnJam(int lane, float late) // actually spawns it
     {
-        int lane = Random.Range(0, spawnPoints.Length); // random lane
-        GameObject newJam = Instantiate(jamPrefab, spawnPoints[lane].position, Quaternion.identity); // spanws it
+        Vector3 position = spawnPoints[lane].position + Vector3.back * jamSpeed * late; // moves it along the belt by how late it is
+        GameObject newJam = Instantiate(jamPrefab, position, Quaternion.identity); // spanws it
 
         Jam jam = newJam.GetComponent<Jam>(); // jam script
         jam.lane = lane; 

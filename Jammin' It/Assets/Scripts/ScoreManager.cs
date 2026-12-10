@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class ScoreManager : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public class ScoreManager : MonoBehaviour
     public TMP_Text coinsText;
     public TMP_Text comboText;
     public TMP_Text judgementText;
+    public TMP_Text multiplierText;
+    public Image multiplierFill;
 
     public float perfectWindow = 0.018f;
     public float marvelousWindow = 0.043f;
@@ -17,6 +20,8 @@ public class ScoreManager : MonoBehaviour
     public float okayWindow = 0.127f;
     public float missWindow = 0.164f;
     public int wrongPressPenalty = 50;
+    public int combosPerMultiplier = 10;
+    public int maxMultiplier = 4;
 
     public Color lastColor = Color.white;
 
@@ -43,6 +48,8 @@ public class ScoreManager : MonoBehaviour
     void Update() 
     {
         popTimer += Time.deltaTime; // time of the pop fx
+
+        multiplierFill.fillAmount = Mathf.Lerp(multiplierFill.fillAmount, GetProgress(), 10f * Time.deltaTime); // smoothly moves the ring to the right amount
 
         float scale = Mathf.Lerp(1.6f, 1f, popTimer / 0.15f); // handles scaling it
         judgementText.transform.localScale = Vector3.one * scale; // makes it scale
@@ -100,7 +107,22 @@ public class ScoreManager : MonoBehaviour
         ShowJudgement(result, color); // calls showjudgement with the data
         SoundManager.instance.PlayHit(); // sfx
         Health.instance.Heal();
-        return points; 
+        return points * GetMultiplier(); // coins are multiplied but the accuracy points arent
+    }
+
+    float GetProgress() // works out how full the ring is
+    {
+        if (GetMultiplier() == maxMultiplier) // if its already maxed
+        {
+            return 1f; // keeps the ring full
+        }
+
+        return (combo % combosPerMultiplier) / (float)combosPerMultiplier; // how far through the current multiplier they are, 0 to 1
+    }
+
+    int GetMultiplier() // works out the multiplier from the combo
+    {
+        return Mathf.Min(maxMultiplier, 1 + combo / combosPerMultiplier); // goes up every 10 combo and stops at the max
     }
 
     public void Miss() // if they miss
@@ -145,5 +167,6 @@ public class ScoreManager : MonoBehaviour
     {
         coinsText.text = GameData.coins.ToString(); // coin updates
         comboText.text = combo.ToString(); // combo updatess
+        multiplierText.text = "x" + GetMultiplier(); // multiplier updates
     }
 }

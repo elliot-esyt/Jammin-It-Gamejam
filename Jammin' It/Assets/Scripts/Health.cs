@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class Health : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class Health : MonoBehaviour
     public Image healthFill;
     public GameObject gameOverPanel;
     public PauseMenu pauseMenu;
+    public TMP_Text gameOverTitle;
 
     public float maxHealth = 100f;
     public float hitHeal = 2f;
@@ -67,6 +69,20 @@ public class Health : MonoBehaviour
     void Fail()
     {
         failed = true; // they have failed
+        pauseMenu.enabled = false; // disables player being able to pause
+        gameOverPanel.SetActive(true); // turns on the ui
+        Time.timeScale = 0f; // stops the game
+    }
+
+    public void Finish() // when the song ends
+    {
+        if (failed)
+        {
+            return; // stops it if they already failed
+        }
+
+        failed = true; // stops health changing now its over
+        gameOverTitle.text = "CLEARED!"; // changes the title from failed to cleared
         pauseMenu.enabled = false; // disables player being able to pause
         gameOverPanel.SetActive(true); // turns on the ui
         Time.timeScale = 0f; // stops the game

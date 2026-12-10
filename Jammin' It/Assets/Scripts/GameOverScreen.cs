@@ -4,29 +4,30 @@ using TMPro;
 public class GameOverScreen : MonoBehaviour
 {
     // variable
-    public GameObject[] rows; // the 6 stat rows
-    public TMP_Text[] values; // the number text in each row
-    public GameObject rankGroup; // rank, letter and accuracy
+    public GameObject[] rows;
+    public TMP_Text[] values;
+    public GameObject rankGroup;
     public TMP_Text rankText;
     public TMP_Text accuracyText;
+    public TMP_Text bestAccuracyText;
     public GameObject newBestText;
 
-    public float tickTime = 0.7f; // how long each number takes to count up
-    public float stageDelay = 0.2f; // pause between each row
-    public float tickInterval = 0.05f; // stops the tick sfx going too fast
-    public int maxPoints = 320; // points for a perfect hit
-    public float ssAccuracy = 97f; // accuracy needed for each rank
+    public float tickTime = 0.7f;
+    public float stageDelay = 0.2f;
+    public float tickInterval = 0.05f;
+    public int maxPoints = 320;
+    public float ssAccuracy = 97f;
     public float sAccuracy = 92f;
     public float aAccuracy = 80f;
     public float bAccuracy = 60f;
 
-    int[] targets = new int[6]; // the final number for each row
+    int[] targets = new int[6];
     float accuracy;
     bool newBest;
-    int stage; // which row its on
+    int stage;
     float timer;
     float tickTimer;
-    int lastValue; // last number that played a tick
+    int lastValue;
     float popTimer;
 
     void OnEnable() // when the panel appears
@@ -47,6 +48,20 @@ public class GameOverScreen : MonoBehaviour
             accuracy = score.runPoints / (float)(score.runNotes * maxPoints) * 100f; // calculates accuracy as a percentage
         }
 
+        bool newBestAccuracy = accuracy > GameData.bestAccuracy; // sees if its a best accuracy
+
+        if (newBestAccuracy) // if it is
+        {
+            GameData.bestAccuracy = accuracy; // saves it as the new best
+            bestAccuracyText.text = "NEW BEST " + accuracy.ToString("F1") + "%"; // F1 keeps one decimal place
+            bestAccuracyText.color = new Color(1f, 0.84f, 0f); // gold
+        }
+        else
+        {
+            bestAccuracyText.text = "BEST " + GameData.bestAccuracy.ToString("F1") + "%"; // shows the old best
+            bestAccuracyText.color = new Color(0.8f, 0.8f, 0.8f); // grey
+        }
+
         newBest = targets[2] > GameData.bestRun; // sees if its a best run
 
         if (newBest) // if it is
@@ -65,6 +80,7 @@ public class GameOverScreen : MonoBehaviour
 
         rankGroup.SetActive(false); // hides the rank stuff until the end
         rankText.gameObject.SetActive(false);
+        bestAccuracyText.gameObject.SetActive(false); // hides the best accuracy until the rank shows
         newBestText.SetActive(false);
         accuracyText.text = "0.0%";
 
@@ -190,6 +206,7 @@ public class GameOverScreen : MonoBehaviour
         }
 
         rankText.gameObject.SetActive(true);
+        bestAccuracyText.gameObject.SetActive(true); // shows the best accuracy with the rank
         popTimer = 0f; // starts the pop
     }
 }
